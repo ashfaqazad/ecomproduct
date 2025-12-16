@@ -13,80 +13,81 @@ export default function SmartShopAI() {
   const [chatInput, setChatInput] = useState('');
   const [products, setProducts] = useState([]);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
+  // const [searchQuery, setSearchQuery] = useState("");
+  const [budget, setBudget] = useState("");
+  const [category, setCategory] = useState("");
+  const [description, setDescription] = useState("");
 
-  // Sample product data
-  // const sampleProducts = [
-  //   {
-  //     id: 1,
-  //     name: "Sony WH-1000XM5 Wireless Headphones",
-  //     price: "₹29,990",
-  //     originalPrice: "₹34,990",
-  //     rating: 4.8,
-  //     reviews: 1247,
-  //     image: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=400&h=400&fit=crop",
-  //     affiliate: "Amazon",
-  //     category: "Electronics"
-  //   },
-  //   {
-  //     id: 2,
-  //     name: "Apple MacBook Air M2",
-  //     price: "₹1,14,900",
-  //     originalPrice: "₹1,19,900",
-  //     rating: 4.9,
-  //     reviews: 892,
-  //     image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=400&fit=crop",
-  //     affiliate: "Flipkart",
-  //     category: "Laptops"
-  //   },
-  //   {
-  //     id: 3,
-  //     name: "Samsung Galaxy S24 Ultra",
-  //     price: "₹1,29,999",
-  //     originalPrice: "₹1,39,999",
-  //     rating: 4.7,
-  //     reviews: 2156,
-  //     image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=400&fit=crop",
-  //     affiliate: "Amazon",
-  //     category: "Smartphones"
-  //   },
-  //   {
-  //     id: 4,
-  //     name: "Logitech MX Master 3S Mouse",
-  //     price: "₹8,995",
-  //     originalPrice: "₹10,995",
-  //     rating: 4.6,
-  //     reviews: 567,
-  //     image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&h=400&fit=crop",
-  //     affiliate: "Amazon",
-  //     category: "Accessories"
-  //   }
-  // ];
+
+
 
   // const handleSearch = async () => {
   //   if (!searchQuery.trim()) return;
-    
   //   setIsSearching(true);
-  //   // Simulate AI search
-  //   await new Promise(resolve => setTimeout(resolve, 1500));
-  //   setProducts(sampleProducts);
+
+  //   const res = await fetch("/api/search", {
+  //     method: "POST",
+  //     headers: { "Content-Type": "application/json" },
+  //     body: JSON.stringify({ query: searchQuery }),
+  //   });
+  //   const data = await res.json();
+  //   setProducts(data.products);
+
   //   setIsSearching(false);
   // };
 
 
   const handleSearch = async () => {
-  if (!searchQuery.trim()) return;
-  setIsSearching(true);
+    if (!searchQuery.trim() && !description.trim()) return;
 
-  const res = await fetch("/api/search", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query: searchQuery }),
-  });
-  const data = await res.json();
-  setProducts(data.products);
+    setIsSearching(true);
 
-  setIsSearching(false);
-};
+    // 🧠 AI-style combined query
+    let aiQuery = "";
+
+    if (searchQuery) {
+      aiQuery += searchQuery;
+    }
+
+    if (category) {
+      aiQuery += ` in ${category}`;
+    }
+
+    if (budget) {
+      aiQuery += ` under Rs ${budget}`;
+    }
+
+    if (description) {
+      aiQuery += `. Requirements: ${description}`;
+    }
+
+    // Example final query:
+    // "Best Budget Phone in Smartphones under Rs 30000. Requirements: gaming + good camera"
+
+    console.log("AI QUERY →", aiQuery);
+
+    // 👇 Abhi dummy API call (AI baad me)
+    const res = await fetch("/api/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        aiQuery,        // 👈 combined AI query
+        raw: {
+          searchQuery,
+          budget,
+          category,
+          description,
+        },
+      }),
+    });
+
+    const data = await res.json();
+    setProducts(data.products);
+
+    setIsSearching(false);
+  };
+
+
 
 
   const handleChatSubmit = async () => {
@@ -107,8 +108,8 @@ export default function SmartShopAI() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-     
-     
+
+
 
 
 
@@ -121,8 +122,11 @@ export default function SmartShopAI() {
             Smart Shopping <span className="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">with AI</span>
           </h2>
           <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto">
-Just type what you need — AI finds the best products and deals for you instantly        </p>
+            Just type what you need — AI finds the best products and deals for you instantly        </p>
         </div>
+
+
+
 
         {/* AI Search Bar */}
         <div className="max-w-3xl mx-auto">
@@ -130,48 +134,110 @@ Just type what you need — AI finds the best products and deals for you instant
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
               <Sparkles className="w-5 h-5 text-indigo-600" />
             </div>
+
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-              // placeholder="e.g., Rs 30,000 mein best gaming laptop, wireless earbuds with good battery..."
               placeholder="Type your need... e.g. best phone, budget earbuds, smart watch..."
-
               className="w-full pl-12 pr-32 py-4 text-lg rounded-2xl border-2 border-gray-200 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 outline-none transition shadow-lg"
             />
+
             <button
-              onClick={handleSearch}
+              onClick={handleSearch}   // 👈 logic baad me
               disabled={isSearching}
               className="absolute right-2 top-1/2 -translate-y-1/2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2.5 rounded-xl hover:shadow-lg transition flex items-center gap-2 disabled:opacity-50"
             >
-              {isSearching ? (
-                <>
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Searching...
-                </>
-              ) : (
-                <>
-                  <Search className="w-5 h-5" />
-                  Search
-                </>
-              )}
+              {isSearching ? "Searching..." : "Search"}
             </button>
           </div>
 
           {/* Quick Suggestions */}
           <div className="mt-4 flex flex-wrap gap-2 justify-center">
-            {["Best Budget Phone", "Gaming Laptop", "Wireless Earbuds", "Smart Watch"].map((tag) => (
-              <button
-                key={tag}
-                onClick={() => setSearchQuery(tag)}
-                className="px-4 py-2 bg-white border border-gray-200 rounded-full text-sm text-gray-700 hover:border-indigo-600 hover:text-indigo-600 transition"
-              >
-                {tag}
-              </button>
-            ))}
+            {["Best Budget Phone", "Gaming Laptop", "Wireless Earbuds", "Smart Watch"].map(
+              (tag) => (
+                <button
+                  key={tag}
+                  onClick={() => setSearchQuery(tag)} // 👈 sirf input fill
+                  className="px-4 py-2 bg-white border border-gray-200 rounded-full text-sm text-gray-700 hover:border-indigo-600 hover:text-indigo-600 transition"
+                >
+                  {tag}
+                </button>
+              )
+            )}
           </div>
         </div>
+
+
+
+
+        {/* AI Requirements Form */}
+        <div className="max-w-3xl mx-auto mt-6">
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-1">
+              Tell AI your requirements
+            </h3>
+            <p className="text-sm text-gray-500 mb-4">
+              The more details you provide, the better results AI will find for you.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Budget */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Max Budget (optional)
+                </label>
+                <input
+                  type="number"
+                  value={budget}
+                  onChange={(e) => setBudget(e.target.value)}
+                  placeholder="e.g. 30000"
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none"
+                />
+              </div>
+
+              {/* Category */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Category (optional)
+                </label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full rounded-lg border border-gray-300 px-4 py-2 bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none"
+                >
+                  <option value="">Select category</option>
+                  <option>Smartphones</option>
+                  <option>Laptops</option>
+                  <option>Earbuds</option>
+                  <option>Smart Watches</option>
+                  <option>Accessories</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Description */}
+            <div className="mt-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Describe your needs
+              </label>
+              <textarea
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="e.g. Gaming ke liye, camera acha ho, battery long ho..."
+                className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none resize-none"
+              />
+            </div>
+
+            <p className="text-xs text-gray-500 mt-3">
+              🤖 AI will use this information to find the best matching products for you.
+            </p>
+          </div>
+        </div>
+
+
+
 
         {/* Features */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16">
@@ -196,13 +262,32 @@ Just type what you need — AI finds the best products and deals for you instant
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <h3 className="text-2xl font-bold text-gray-900 mb-6">AI Recommendations</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
             {products.map((product) => (
               <div key={product.id} className="bg-white rounded-2xl shadow-md hover:shadow-xl transition overflow-hidden group">
                 <div className="relative overflow-hidden">
                   <img src={product.image} alt={product.name} className="w-full h-48 object-cover group-hover:scale-110 transition duration-300" />
-                  <div className="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+
+
+                  {product.originalPrice && product.price && (
+                    <div className="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+                      {Math.round(
+                        ((parseFloat(product.originalPrice.replace(/[₹,]/g, '')) -
+                          parseFloat(product.price.replace(/[₹,]/g, ''))) /
+                          parseFloat(product.originalPrice.replace(/[₹,]/g, ''))) *
+                        100
+                      )}
+                      % OFF
+                    </div>
+                  )}
+
+
+
+                  {/* <div className="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">
                     {Math.round(((parseFloat(product.originalPrice.replace(/[₹,]/g, '')) - parseFloat(product.price.replace(/[₹,]/g, ''))) / parseFloat(product.originalPrice.replace(/[₹,]/g, ''))) * 100)}% OFF
                   </div>
+                  */}
+
                 </div>
                 <div className="p-4">
                   <p className="text-xs text-indigo-600 font-semibold mb-1">{product.category}</p>
