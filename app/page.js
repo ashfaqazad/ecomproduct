@@ -1,0 +1,337 @@
+"use client";
+
+
+
+import React, { useState } from 'react';
+import { Search, Sparkles, TrendingUp, Zap, ShoppingCart, Star, ExternalLink, MessageSquare, Filter, Menu, X } from 'lucide-react';
+
+export default function SmartShopAI() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
+  const [showChat, setShowChat] = useState(false);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatInput, setChatInput] = useState('');
+  const [products, setProducts] = useState([]);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+
+  // Sample product data
+  // const sampleProducts = [
+  //   {
+  //     id: 1,
+  //     name: "Sony WH-1000XM5 Wireless Headphones",
+  //     price: "₹29,990",
+  //     originalPrice: "₹34,990",
+  //     rating: 4.8,
+  //     reviews: 1247,
+  //     image: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=400&h=400&fit=crop",
+  //     affiliate: "Amazon",
+  //     category: "Electronics"
+  //   },
+  //   {
+  //     id: 2,
+  //     name: "Apple MacBook Air M2",
+  //     price: "₹1,14,900",
+  //     originalPrice: "₹1,19,900",
+  //     rating: 4.9,
+  //     reviews: 892,
+  //     image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=400&fit=crop",
+  //     affiliate: "Flipkart",
+  //     category: "Laptops"
+  //   },
+  //   {
+  //     id: 3,
+  //     name: "Samsung Galaxy S24 Ultra",
+  //     price: "₹1,29,999",
+  //     originalPrice: "₹1,39,999",
+  //     rating: 4.7,
+  //     reviews: 2156,
+  //     image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=400&fit=crop",
+  //     affiliate: "Amazon",
+  //     category: "Smartphones"
+  //   },
+  //   {
+  //     id: 4,
+  //     name: "Logitech MX Master 3S Mouse",
+  //     price: "₹8,995",
+  //     originalPrice: "₹10,995",
+  //     rating: 4.6,
+  //     reviews: 567,
+  //     image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&h=400&fit=crop",
+  //     affiliate: "Amazon",
+  //     category: "Accessories"
+  //   }
+  // ];
+
+  // const handleSearch = async () => {
+  //   if (!searchQuery.trim()) return;
+    
+  //   setIsSearching(true);
+  //   // Simulate AI search
+  //   await new Promise(resolve => setTimeout(resolve, 1500));
+  //   setProducts(sampleProducts);
+  //   setIsSearching(false);
+  // };
+
+
+  const handleSearch = async () => {
+  if (!searchQuery.trim()) return;
+  setIsSearching(true);
+
+  const res = await fetch("/api/search", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query: searchQuery }),
+  });
+  const data = await res.json();
+  setProducts(data.products);
+
+  setIsSearching(false);
+};
+
+
+  const handleChatSubmit = async () => {
+    if (!chatInput.trim()) return;
+
+    const userMessage = { role: 'user', content: chatInput };
+    setChatMessages([...chatMessages, userMessage]);
+    setChatInput('');
+
+    // Simulate AI response
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    const aiMessage = {
+      role: 'assistant',
+      content: `Main aapki madad kar sakta hoon! "${chatInput}" ke liye kuch best options recommend kar raha hoon. Aap specific budget ya features bata sakte hain?`
+    };
+    setChatMessages(prev => [...prev, aiMessage]);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+     
+     
+
+
+
+
+
+      {/* Hero Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+        <div className="text-center mb-8">
+          <h2 className="text-4xl md:text-6xl font-bold text-gray-900 mb-4">
+            Smart Shopping <span className="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">with AI</span>
+          </h2>
+          <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto">
+Just type what you need — AI finds the best products and deals for you instantly        </p>
+        </div>
+
+        {/* AI Search Bar */}
+        <div className="max-w-3xl mx-auto">
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <Sparkles className="w-5 h-5 text-indigo-600" />
+            </div>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+              // placeholder="e.g., Rs 30,000 mein best gaming laptop, wireless earbuds with good battery..."
+              placeholder="Type your need... e.g. best phone, budget earbuds, smart watch..."
+
+              className="w-full pl-12 pr-32 py-4 text-lg rounded-2xl border-2 border-gray-200 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 outline-none transition shadow-lg"
+            />
+            <button
+              onClick={handleSearch}
+              disabled={isSearching}
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2.5 rounded-xl hover:shadow-lg transition flex items-center gap-2 disabled:opacity-50"
+            >
+              {isSearching ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Searching...
+                </>
+              ) : (
+                <>
+                  <Search className="w-5 h-5" />
+                  Search
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Quick Suggestions */}
+          <div className="mt-4 flex flex-wrap gap-2 justify-center">
+            {["Best Budget Phone", "Gaming Laptop", "Wireless Earbuds", "Smart Watch"].map((tag) => (
+              <button
+                key={tag}
+                onClick={() => setSearchQuery(tag)}
+                className="px-4 py-2 bg-white border border-gray-200 rounded-full text-sm text-gray-700 hover:border-indigo-600 hover:text-indigo-600 transition"
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Features */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16">
+          {[
+            { icon: Sparkles, title: "AI-Powered Search", desc: "Natural language mein search karein" },
+            { icon: Zap, title: "Real-time Prices", desc: "Latest deals aur discounts" },
+            { icon: TrendingUp, title: "Smart Comparison", desc: "AI se best options compare karein" }
+          ].map((feature, idx) => (
+            <div key={idx} className="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition border border-gray-100">
+              <div className="bg-gradient-to-br from-indigo-100 to-purple-100 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+                <feature.icon className="w-6 h-6 text-indigo-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">{feature.title}</h3>
+              <p className="text-gray-600">{feature.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Products Grid */}
+      {products.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <h3 className="text-2xl font-bold text-gray-900 mb-6">AI Recommendations</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {products.map((product) => (
+              <div key={product.id} className="bg-white rounded-2xl shadow-md hover:shadow-xl transition overflow-hidden group">
+                <div className="relative overflow-hidden">
+                  <img src={product.image} alt={product.name} className="w-full h-48 object-cover group-hover:scale-110 transition duration-300" />
+                  <div className="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+                    {Math.round(((parseFloat(product.originalPrice.replace(/[₹,]/g, '')) - parseFloat(product.price.replace(/[₹,]/g, ''))) / parseFloat(product.originalPrice.replace(/[₹,]/g, ''))) * 100)}% OFF
+                  </div>
+                </div>
+                <div className="p-4">
+                  <p className="text-xs text-indigo-600 font-semibold mb-1">{product.category}</p>
+                  <h4 className="font-semibold text-gray-900 mb-2 line-clamp-2">{product.name}</h4>
+                  <div className="flex items-center gap-1 mb-2">
+                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                    <span className="text-sm font-semibold">{product.rating}</span>
+                    <span className="text-xs text-gray-500">({product.reviews})</span>
+                  </div>
+                  <div className="flex items-baseline gap-2 mb-3">
+                    <span className="text-xl font-bold text-gray-900">{product.price}</span>
+                    <span className="text-sm text-gray-400 line-through">{product.originalPrice}</span>
+                  </div>
+                  <button className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-2 rounded-lg hover:shadow-lg transition flex items-center justify-center gap-2">
+                    <ExternalLink className="w-4 h-4" />
+                    View on {product.affiliate}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* AI Chat Button */}
+      <button
+        onClick={() => setShowChat(!showChat)}
+        className="fixed bottom-6 right-6 bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-4 rounded-full shadow-2xl hover:scale-110 transition z-40"
+      >
+        <MessageSquare className="w-6 h-6" />
+      </button>
+
+      {/* AI Chat Widget */}
+      {showChat && (
+        <div className="fixed bottom-24 right-6 w-96 max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl z-40 overflow-hidden">
+          <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-4 text-white">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5" />
+                <h3 className="font-semibold">AI Shopping Assistant</h3>
+              </div>
+              <button onClick={() => setShowChat(false)} className="hover:bg-white/20 rounded p-1">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+
+          <div className="h-96 overflow-y-auto p-4 space-y-3">
+            {chatMessages.length === 0 ? (
+              <div className="text-center text-gray-500 mt-8">
+                <Sparkles className="w-12 h-12 mx-auto mb-3 text-indigo-600" />
+                <p>Kya aapko koi product dhundne mein madad chahiye?</p>
+              </div>
+            ) : (
+              chatMessages.map((msg, idx) => (
+                <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[80%] p-3 rounded-2xl ${msg.role === 'user' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-900'}`}>
+                    {msg.content}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+
+          <div className="p-4 border-t border-gray-200">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleChatSubmit()}
+                placeholder="Apna sawaal puchein..."
+                className="flex-1 px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-indigo-600"
+              />
+              <button
+                onClick={handleChatSubmit}
+                className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition"
+              >
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Footer */}
+      <footer className="bg-gray-900 text-gray-300 mt-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-2 rounded-lg">
+                  <Sparkles className="w-5 h-5 text-white" />
+                </div>
+                <span className="text-white font-bold">SmartShop AI</span>
+              </div>
+              <p className="text-sm">AI-powered affiliate marketplace jo aapko best deals dhundne mein madad karta hai.</p>
+            </div>
+            <div>
+              <h4 className="text-white font-semibold mb-4">Categories</h4>
+              <ul className="space-y-2 text-sm">
+                <li><a href="#" className="hover:text-white transition">Electronics</a></li>
+                <li><a href="#" className="hover:text-white transition">Fashion</a></li>
+                <li><a href="#" className="hover:text-white transition">Home & Kitchen</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-white font-semibold mb-4">Company</h4>
+              <ul className="space-y-2 text-sm">
+                <li><a href="#" className="hover:text-white transition">About Us</a></li>
+                <li><a href="#" className="hover:text-white transition">Contact</a></li>
+                <li><a href="#" className="hover:text-white transition">Privacy Policy</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-white font-semibold mb-4">Affiliate Disclosure</h4>
+              <p className="text-sm">We earn commission from purchases made through our affiliate links.</p>
+            </div>
+          </div>
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm">
+            <p>© 2024 SmartShop AI. Made with AI & ❤️</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+
+
